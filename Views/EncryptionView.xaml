@@ -1,0 +1,127 @@
+<UserControl x:Class="SecurityLearningLab.Views.EncryptionView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{StaticResource BackgroundBrush}">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Top Bar -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,20">
+            <Button Content="← Back to Home" Style="{StaticResource SecondaryButton}" Click="Back_Click" DockPanel.Dock="Left"/>
+            <TextBlock Text="🔐  Encryption Algorithms" Style="{StaticResource PageHeader}" VerticalAlignment="Center"
+                       Margin="20,0,0,0"/>
+        </DockPanel>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="220"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Algorithm List -->
+            <Border Grid.Column="0" Background="{StaticResource SurfaceBrush}" CornerRadius="12" Padding="8" Margin="0,0,16,0">
+                <StackPanel>
+                    <TextBlock Text="ALGORITHMS" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}"
+                               Margin="14,8,0,8"/>
+                    <Button Content="✅  AES-256" Style="{StaticResource AlgoButton}" Click="SelectAlgorithm" Tag="AES"/>
+                    <Button Content="✅  AES-128" Style="{StaticResource AlgoButton}" Click="SelectAlgorithm" Tag="AES128"/>
+                    <Button Content="✅  AES-GCM" Style="{StaticResource AlgoButton}" Click="SelectAlgorithm" Tag="AESGCM"/>
+                    <Button Content="⚠️  Triple DES" Style="{StaticResource AlgoButton}" Click="SelectAlgorithm" Tag="3DES"/>
+                    <Separator Background="{StaticResource BorderBrush}" Margin="10,6"/>
+                    <TextBlock Text="DEPRECATED" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentRedBrush}"
+                               Margin="14,4,0,8"/>
+                    <Button Content="⛔  DES" Style="{StaticResource AlgoButton}" Click="SelectAlgorithm" Tag="DES"/>
+                    <Button Content="⛔  RC2" Style="{StaticResource AlgoButton}" Click="SelectAlgorithm" Tag="RC2"/>
+                    <Button Content="⛔  XOR Cipher" Style="{StaticResource AlgoButton}" Click="SelectAlgorithm" Tag="XOR"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Detail Panel -->
+            <Border Grid.Column="1" Background="{StaticResource SurfaceBrush}" CornerRadius="12">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="28,24">
+                    <StackPanel x:Name="DetailPanel">
+                        <!-- Algorithm Name -->
+                        <TextBlock x:Name="TxtAlgoName" Text="Select an algorithm" FontSize="26" FontWeight="Bold"
+                                   Foreground="{StaticResource AccentGreenBrush}"/>
+
+                        <!-- Deprecated Badge -->
+                        <Border x:Name="DeprecatedBadge" Style="{StaticResource DeprecatedBadge}" Visibility="Collapsed"
+                                Margin="0,8,0,0">
+                            <TextBlock x:Name="TxtDeprecated" FontSize="12" FontWeight="SemiBold"
+                                       Foreground="{StaticResource AccentRedBrush}"/>
+                        </Border>
+
+                        <!-- Description -->
+                        <TextBlock Text="DESCRIPTION" Style="{StaticResource SectionHeader}"/>
+                        <TextBlock x:Name="TxtDescription" Style="{StaticResource BodyText}"
+                                   Text="Choose an algorithm from the left panel to view its details."/>
+
+                        <!-- How It Works -->
+                        <TextBlock Text="HOW IT WORKS" Style="{StaticResource SectionHeader}"/>
+                        <TextBlock x:Name="TxtMechanism" Style="{StaticResource BodyText}"/>
+
+                        <!-- Information -->
+                        <TextBlock Text="REVERSIBILITY" Style="{StaticResource SectionHeader}"/>
+                        <TextBlock x:Name="TxtInfoLoss" Style="{StaticResource BodyText}"/>
+
+                        <!-- Try It Section -->
+                        <TextBlock Text="🧪  TRY IT YOURSELF" Style="{StaticResource SectionHeader}" FontSize="18" Margin="0,24,0,10"/>
+                        <Border Background="{StaticResource CardBrush}" CornerRadius="10" Padding="20" Margin="0,0,0,8">
+                            <StackPanel>
+                                <TextBlock Text="Plaintext" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,6"
+                                           Foreground="{StaticResource TextSecondaryBrush}"/>
+                                <TextBox x:Name="TxtInput" Style="{StaticResource DarkTextBox}" AcceptsReturn="True"
+                                         Height="70" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+
+                                <TextBlock Text="Secret Key / Password" FontSize="13" FontWeight="SemiBold" Margin="0,14,0,6"
+                                           Foreground="{StaticResource AccentGreenBrush}"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <PasswordBox x:Name="PwdKey" Style="{StaticResource DarkPasswordBox}" Grid.Column="0"/>
+                                    <TextBox x:Name="TxtKeyVisible" Style="{StaticResource DarkTextBox}" Grid.Column="0"
+                                             Visibility="Collapsed"/>
+                                    <Button Content="👁" Grid.Column="1" Style="{StaticResource SecondaryButton}"
+                                            Click="ToggleKeyVisibility" Margin="8,0,0,0" Padding="12,8" FontSize="16"/>
+                                </Grid>
+                                <TextBlock Text="The key is used to derive the encryption key via PBKDF2 (100,000 iterations + SHA-256). A random salt is generated each time."
+                                           FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap"
+                                           Margin="0,4,0,0" FontStyle="Italic"/>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,14,0,14" HorizontalAlignment="Center">
+                                    <Button Content="🔒  ENCRYPT" Style="{StaticResource PrimaryButton}" Click="Encrypt_Click"
+                                            Background="{StaticResource AccentGreenBrush}" Margin="0,0,8,0" MinWidth="130"/>
+                                    <Button Content="🔓  DECRYPT" Style="{StaticResource PrimaryButton}" Click="Decrypt_Click"
+                                            Background="#FF7E57C2" MinWidth="130" Margin="8,0,0,0"/>
+                                </StackPanel>
+
+                                <TextBlock Text="Ciphertext (Base64)" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,6"
+                                           Foreground="{StaticResource TextSecondaryBrush}"/>
+                                <TextBox x:Name="TxtOutput" Style="{StaticResource DarkTextBox}" IsReadOnly="True"
+                                         AcceptsReturn="True" Height="70" TextWrapping="Wrap"
+                                         VerticalScrollBarVisibility="Auto"/>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,10,0,0" HorizontalAlignment="Right">
+                                    <Button Content="📋 Copy" Style="{StaticResource SecondaryButton}" Click="Copy_Click"
+                                            Margin="0,0,8,0"/>
+                                    <Button Content="🔄 Swap" Style="{StaticResource SecondaryButton}" Click="Swap_Click"/>
+                                    <Button Content="🗑 Clear" Style="{StaticResource SecondaryButton}" Click="Clear_Click"
+                                            Margin="8,0,0,0"/>
+                                </StackPanel>
+
+                                <!-- Error display -->
+                                <TextBlock x:Name="TxtError" Foreground="{StaticResource AccentRedBrush}" FontSize="13"
+                                           TextWrapping="Wrap" Margin="0,8,0,0" Visibility="Collapsed"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>
